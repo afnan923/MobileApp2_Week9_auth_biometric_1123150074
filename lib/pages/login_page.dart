@@ -88,15 +88,42 @@ class _LoginPageState extends State<LoginPage>
     });
   }
 
+  Future<void> _loginWithBiometric() async {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final result = await _service.authenticate();
+
+      if (result) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Login berhasil')));
+      }
+    } on BiometricException catch (e) {
+      _handleError(e);
+    } finally {
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
+
   // Digunakan di widget:
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Biometric Auth')),
+
       body: Center(
         child: ScaleTransition(
           scale: _isLoading ? _pulseAnim : const AlwaysStoppedAnimation(1.0),
-          child: const Icon(Icons.fingerprint, size: 80),
+          child: GestureDetector(
+            onTap: _loginWithBiometric,
+            child: const Icon(Icons.fingerprint, size: 80),
+          ),
         ),
       ),
     );
